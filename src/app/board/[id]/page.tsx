@@ -14,12 +14,18 @@ export default function BoardPage() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [boardError, setBoardError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchTasks = useCallback(async () => {
     const res = await fetch(`/api/boards/${id}/tasks`);
+    if (res.status === 404) {
+      setError('Board not found');
+      setLoading(false);
+      return;
+    }
     if (!res.ok) {
-      setBoardError(true);
+      const body = await res.json().catch(() => ({}));
+      setError(body.error || 'Failed to load tasks');
       setLoading(false);
       return;
     }
@@ -79,13 +85,10 @@ export default function BoardPage() {
     setModalOpen(true);
   }
 
-  if (boardError) {
+  if (error) {
     return (
       <div className="flex h-full items-center justify-center">
-        <EmptyState
-          title="Board not found"
-          description="This board doesn't exist. Go back to the dashboard."
-        />
+        <EmptyState title={error} description="" />
       </div>
     );
   }

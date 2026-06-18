@@ -48,7 +48,6 @@ export async function getTasks(boardId: string): Promise<Task[]> {
   const { tasksCol } = db();
   const snapshot = await tasksCol
     .where('boardId', '==', boardId)
-    .orderBy('createdAt', 'asc')
     .get();
   return snapshot.docs.map(toTask);
 }
