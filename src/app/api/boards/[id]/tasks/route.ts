@@ -44,6 +44,9 @@ export async function POST(
     priority: body.priority ?? 'medium',
     dueDate: body.dueDate ?? null,
     tags: body.tags ?? [],
+    images: body.images ?? [],
+    resolution: null,
+    resolvedAt: null,
     createdAt: now,
     updatedAt: now,
   };

@@ -4,8 +4,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { Task, TaskStatus, CreateTaskInput, UpdateTaskInput } from '@/lib/types';
 import KanbanColumn from '@/components/KanbanColumn';
-import TaskFormModal from '@/components/TaskFormModal';
+import TaskModal from '@/components/TaskModal';
 import EmptyState from '@/components/EmptyState';
+
+type ModalMode = 'create' | 'view' | 'edit' | 'resolve';
 
 export default function BoardPage() {
   const { id } = useParams<{ id: string }>();
@@ -13,7 +15,8 @@ export default function BoardPage() {
   const [boardName, setBoardName] = useState('');
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [modalMode, setModalMode] = useState<ModalMode>('create');
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const fetchTasks = useCallback(async () => {
@@ -45,8 +48,8 @@ export default function BoardPage() {
   }, [id, fetchTasks]);
 
   async function handleSave(data: CreateTaskInput | UpdateTaskInput) {
-    if (editingTask) {
-      await fetch(`/api/boards/${id}/tasks/${editingTask.id}`, {
+    if (selectedTask) {
+      await fetch(`/api/boards/${id}/tasks/${selectedTask.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -76,13 +79,20 @@ export default function BoardPage() {
   }
 
   function openNewTask() {
-    setEditingTask(null);
+    setSelectedTask(null);
+    setModalMode('create');
     setModalOpen(true);
   }
 
-  function openEditTask(task: Task) {
-    setEditingTask(task);
+  function openTask(task: Task) {
+    setSelectedTask(task);
+    setModalMode('view');
     setModalOpen(true);
+  }
+
+  function closeModal() {
+    setModalOpen(false);
+    setSelectedTask(null);
   }
 
   if (error) {
@@ -135,7 +145,7 @@ export default function BoardPage() {
               key={status}
               status={status}
               tasks={tasksByStatus(status)}
-              onEdit={openEditTask}
+              onEdit={openTask}
               onDelete={handleDelete}
               onDrop={handleDrop}
             />
@@ -143,11 +153,13 @@ export default function BoardPage() {
         )}
       </div>
 
-      <TaskFormModal
+      <TaskModal
         open={modalOpen}
-        onClose={() => { setModalOpen(false); setEditingTask(null); }}
+        mode={modalMode}
+        task={selectedTask}
+        onClose={closeModal}
         onSave={handleSave}
-        task={editingTask}
+        onModeChange={setModalMode}
       />
     </div>
   );

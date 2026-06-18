@@ -1,5 +1,6 @@
 import { initializeApp, getApps, cert } from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 function ensureApp() {
   if (!getApps().length) {
@@ -21,4 +22,10 @@ function ensureApp() {
 export function firestore() {
   ensureApp();
   return getFirestore();
+}
+
+export function storage() {
+  ensureApp();
+  const bucket = getStorage().bucket();
+  return bucket;
 }

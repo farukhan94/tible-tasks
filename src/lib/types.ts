@@ -16,6 +16,9 @@ export interface Task {
   priority: TaskPriority;
   dueDate: string | null;
   tags: string[];
+  images: string[];
+  resolution: string | null;
+  resolvedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -27,6 +30,7 @@ export interface CreateTaskInput {
   priority?: TaskPriority;
   dueDate?: string | null;
   tags?: string[];
+  images?: string[];
 }
 
 export interface UpdateTaskInput {
@@ -36,6 +40,9 @@ export interface UpdateTaskInput {
   priority?: TaskPriority;
   dueDate?: string | null;
   tags?: string[];
+  images?: string[];
+  resolution?: string | null;
+  resolvedAt?: string | null;
 }
 
 export interface CreateBoardInput {

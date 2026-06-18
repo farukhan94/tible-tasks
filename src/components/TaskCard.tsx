@@ -41,6 +41,8 @@ export default function TaskCard({
 }) {
   const dueDate = task.dueDate ? new Date(task.dueDate) : null;
   const isOverdue = dueDate && dueDate < new Date() && task.status !== 'done';
+  const hasImages = task.images && task.images.length > 0;
+  const isResolved = task.status === 'done' && task.resolution;
 
   return (
     <div
@@ -48,10 +50,15 @@ export default function TaskCard({
       onClick={() => onEdit(task)}
     >
       <div className="mb-1 flex items-start justify-between gap-2">
-        <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">{task.title}</h4>
+        <div className="flex items-center gap-1.5 min-w-0">
+          {isResolved && <span className="shrink-0 text-xs">✅</span>}
+          <h4 className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+            {task.title}
+          </h4>
+        </div>
         <button
           onClick={(e) => { e.stopPropagation(); onDelete(task); }}
-          className="hidden rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 group-hover:block dark:hover:bg-gray-700 dark:hover:text-gray-300"
+          className="hidden shrink-0 rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 group-hover:block dark:hover:bg-gray-700 dark:hover:text-gray-300"
           title="Delete task"
         >
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -69,13 +76,15 @@ export default function TaskCard({
           {priorityLabels[task.priority]}
         </span>
         {task.tags.map((tag) => (
-          <span
-            key={tag}
+          <span key={tag}
             className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600 dark:bg-gray-700 dark:text-gray-400"
-          >
-            {tag}
-          </span>
+          >{tag}</span>
         ))}
+        {hasImages && (
+          <span className="text-[10px] text-gray-400" title={`${task.images.length} image(s)`}>
+            📷 {task.images.length}
+          </span>
+        )}
         {dueDate && (
           <span className={`ml-auto text-[10px] ${isOverdue ? 'font-medium text-red-600 dark:text-red-400' : 'text-gray-400 dark:text-gray-500'}`}>
             {dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
